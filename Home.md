@@ -1,9 +1,8 @@
 ## How it works
 
-Lets create a new project and see step by step how it works.
+Let's create a new project and see step by step how it works.
 
-
-#### Create a new project
+### Create new project
 
 AspectTest.csproj:
 
@@ -27,6 +26,8 @@ static class A
 {
     public static void InterceptableMethod()
     {
+        // This method just prints "interceptable" to console.
+        //
         Console.WriteLine("interceptable");
     }
 }
@@ -39,9 +40,9 @@ interceptable
 ```
 
 
-#### Use InterceptsLocation attribute
+### Use InterceptsLocation attribute
 
-Now lets add `InterceptsLocation` attribute to our code.
+Now let's add `InterceptsLocation` attribute to our code and intercept call to `InterceptableMethod`.
 
 Modified project file:
 
@@ -53,6 +54,7 @@ Modified project file:
         <ImplicitUsings>enable</ImplicitUsings>
         <Nullable>enable</Nullable>
 
+        <-- Add this line -->
         <InterceptorsPreviewNamespaces>$(InterceptorsPreviewNamespaces);Interceptors</InterceptorsPreviewNamespaces>
     </PropertyGroup>
 </Project>
@@ -77,6 +79,9 @@ namespace Interceptors
 
     class B
     {
+        // This method will be called instead of `InterceptableMethod`.
+        // 'InterceptsLocation' attribute tells compiler to replace call to `InterceptableMethod` with call to `InterceptorMethod`.
+        //
         [InterceptsLocation(@"P:\Test\AspectTest\Program.cs", line: 1, character: 3)]
         public static void InterceptorMethod()
         {
@@ -85,6 +90,8 @@ namespace Interceptors
     }
 }
 
+// For now we have to define `InterceptsLocation` attribute ourselves.
+//
 namespace System.Runtime.CompilerServices
 {
     [AttributeUsage(AttributeTargets.Method, AllowMultiple = true)]
@@ -103,8 +110,11 @@ interceptor
 > [!NOTE]
 > When compiler sees `InterceptsLocation` attribute, it will replace call to `InterceptableMethod` with call to InterceptorMethod.
 
+### Use AspectGenerator
 
-#### Use AspectGenerator
+`InterceptsLocation` is design to be used by **source generators** only. It takes absolute path to file, exact line and character position that makes direct use of it practically ~~very hard~~ absolutely impossible.
+
+AspectGenerator (AG) is one of such source generators.
 
 Modified project file:
 
