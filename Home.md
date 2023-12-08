@@ -53,7 +53,7 @@ Modified project file:
         <ImplicitUsings>enable</ImplicitUsings>
         <Nullable>enable</Nullable>
 
-        <-- Add this line -->
+        <-- Add this line. -->
         <InterceptorsPreviewNamespaces>$(InterceptorsPreviewNamespaces);Interceptors</InterceptorsPreviewNamespaces>
     </PropertyGroup>
 </Project>
@@ -112,7 +112,7 @@ interceptor
 
 ## Use AspectGenerator
 
-The `InterceptsLocation` attribute is design to be used by **source generators** only. It requires an absolute path to file, line and character position, , making direct use impractical.
+The `InterceptsLocation` attribute is design to be used by **source generators** only. It requires an absolute path to file, line and character position, making direct use impractical.
 
 AspectGenerator (AG) is one such source generators.
 
@@ -130,8 +130,12 @@ Modified project file:
         <ImplicitUsings>enable</ImplicitUsings>
         <Nullable>enable</Nullable>
 
-        <!-- Add this line -->
+        <!-- Add this line. -->
         <InterceptorsPreviewNamespaces>$(InterceptorsPreviewNamespaces);AspectGenerator</InterceptorsPreviewNamespaces>
+
+        <!-- Add these lines if you want to see generated code. -->
+        <EmitCompilerGeneratedFiles>true</EmitCompilerGeneratedFiles>
+        <CompilerGeneratedFilesOutputPath>$(BaseIntermediateOutputPath)\GeneratedFiles</CompilerGeneratedFilesOutputPath>
     </PropertyGroup>
 
     <ItemGroup>
@@ -143,7 +147,7 @@ Modified project file:
 
 When you add AG package to your project, it generates the `Aspect` attribute and supported environment. Details can be found [here](https://github.com/igor-tkachev/AspectGenerator/blob/master/Examples/TransactionAspect/obj/GeneratedFiles/AspectGenerator/AspectGenerator.AspectSourceGenerator/AspectAttribute.g.cs).
 
-Now you can define your own aspects which are just attributes decorated with `Aspect` attribute.
+Now you can define your own aspects which are just attributes decorated with the `Aspect` attribute.
 
 ```cs
 A.InterceptableMethod();
