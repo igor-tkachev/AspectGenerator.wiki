@@ -33,7 +33,7 @@ static class A
 }
 ```
 
-Run the program it and see the output:
+Run the program and see the output:
 
 ```
 interceptable
@@ -116,11 +116,7 @@ The `InterceptsLocation` attribute is design to be used by **source generators**
 
 AspectGenerator (AG) is one such source generators.
 
-Let's modify our project to utilize AG.
-
-```cs
-
-Modified project file:
+Let's modify our project to utilize AG:
 
 ```xml
 <Project Sdk="Microsoft.NET.Sdk">
@@ -145,7 +141,7 @@ Modified project file:
 </Project>
 ```
 
-When you add AG package to your project, it generates the `Aspect` attribute and supported environment. Details can be found [here](https://github.com/igor-tkachev/AspectGenerator/blob/master/Examples/TransactionAspect/obj/GeneratedFiles/AspectGenerator/AspectGenerator.AspectSourceGenerator/AspectAttribute.g.cs).
+When you add AG package to your project, it generates the `Aspect` attribute and supported environment. Fully generated code can be found [here](https://github.com/igor-tkachev/AspectGenerator/blob/master/Examples/TransactionAspect/obj/GeneratedFiles/AspectGenerator/AspectGenerator.AspectSourceGenerator/AspectAttribute.g.cs).
 
 Now you can define your own aspects which are just attributes decorated with the `Aspect` attribute.
 
@@ -257,4 +253,6 @@ namespace AspectGenerator
 }
 
 ```
+
+# Creating your own aspect
 
