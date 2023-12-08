@@ -1,8 +1,8 @@
 ## How it works
 
-Let's create a new project and see step by step how it works.
+Let's walk through the process of using **AspectGenerator** to intercept method calls in a C# project.
 
-### Create new project
+### Create a new project
 
 AspectTest.csproj:
 
@@ -33,7 +33,7 @@ static class A
 }
 ```
 
-Run it and see output:
+Run the program it and see the output:
 
 ```
 interceptable
@@ -42,7 +42,7 @@ interceptable
 
 ### Use InterceptsLocation attribute
 
-Now let's add `InterceptsLocation` attribute to our code and intercept call to `InterceptableMethod`.
+Now let's add `InterceptsLocation` attribute to intercept the call to `InterceptableMethod`.
 
 Modified project file:
 
@@ -102,22 +102,22 @@ namespace System.Runtime.CompilerServices
 }
 ```
 
-Now we see different output:
+Now, when you run the program, you should see a different output:
 
 ```
 interceptor
 ```
 
 > [!NOTE]
-> When compiler sees `InterceptsLocation` attribute, it will replace call to `InterceptableMethod` with call to `InterceptorMethod`.
+> When the compiler encounters the `InterceptsLocation` attribute, it replaces the call to `InterceptableMethod` with a call to `InterceptorMethod`.
 
 ### Use AspectGenerator
 
-`InterceptsLocation` attribute is design to be used by **source generators** only. It takes absolute path to file, exact line and character position that makes direct use of it practically ~~very hard~~ absolutely impossible.
+The `InterceptsLocation` attribute is design to be used by **source generators** only. It requires an absolute path to file, line and character position, , making direct use impractical.
 
-AspectGenerator (AG) is one of such source generators.
+AspectGenerator (AG) is one such source generators.
 
-Let's modify our project to use AG.
+Let's modify our project to utilize AG.
 
 ```cs
 
@@ -142,7 +142,7 @@ Modified project file:
 </Project>
 ```
 
-When you add AG package to your project, it generates `Aspect` attribute and supported environment. See more details [here](https://github.com/igor-tkachev/AspectGenerator/blob/master/Examples/TransactionAspect/obj/GeneratedFiles/AspectGenerator/AspectGenerator.AspectSourceGenerator/AspectAttribute.g.cs).
+When you add AG package to your project, it generates the `Aspect` attribute and supported environment. Details can be found [here](https://github.com/igor-tkachev/AspectGenerator/blob/master/Examples/TransactionAspect/obj/GeneratedFiles/AspectGenerator/AspectGenerator.AspectSourceGenerator/AspectAttribute.g.cs).
 
 Now you can define your own aspects which are just attributes decorated with `Aspect` attribute.
 
@@ -173,18 +173,20 @@ namespace Aspects
     {
         public static void OnBeforeCall(InterceptInfo info)
         {
-            Console.WriteLine("aspect");
+            Console.WriteLine("aspected");
             info.InterceptResult = InterceptResult.Return;
         }
     }
 }
 ```
 
-Now we see different output:
+Now you should see the following output:
 
 ```
-aspect
+aspected
 ```
+
+AG generates interceptor methods decorated with `InterceptsLocation` attribute for each method decorated with `Intercept` attribute. You can find the generated code in `obj/GeneratedFiles/AspectGenerator/AspectGenerator.AspectSourceGenerator/Interceptors.g.cs` file.
 
 Interceptors.g.cs:
 
