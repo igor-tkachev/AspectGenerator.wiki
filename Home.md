@@ -80,7 +80,8 @@ namespace Interceptors
     class B
     {
         // This method will be called instead of `InterceptableMethod`.
-        // 'InterceptsLocation' attribute tells compiler to replace call to `InterceptableMethod` with call to `InterceptorMethod`.
+        // 'InterceptsLocation' attribute tells compiler to replace call to `InterceptableMethod`
+        // with call to `InterceptorMethod`.
         //
         [InterceptsLocation(@"P:\Test\AspectTest\Program.cs", line: 1, character: 3)]
         public static void InterceptorMethod()
@@ -108,13 +109,17 @@ interceptor
 ```
 
 > [!NOTE]
-> When compiler sees `InterceptsLocation` attribute, it will replace call to `InterceptableMethod` with call to InterceptorMethod.
+> When compiler sees `InterceptsLocation` attribute, it will replace call to `InterceptableMethod` with call to `InterceptorMethod`.
 
 ### Use AspectGenerator
 
-`InterceptsLocation` is design to be used by **source generators** only. It takes absolute path to file, exact line and character position that makes direct use of it practically ~~very hard~~ absolutely impossible.
+`InterceptsLocation` attribute is design to be used by **source generators** only. It takes absolute path to file, exact line and character position that makes direct use of it practically ~~very hard~~ absolutely impossible.
 
 AspectGenerator (AG) is one of such source generators.
+
+Let's modify our project to use AG.
+
+```cs
 
 Modified project file:
 
@@ -126,22 +131,28 @@ Modified project file:
         <ImplicitUsings>enable</ImplicitUsings>
         <Nullable>enable</Nullable>
 
+        <!-- Add this line -->
         <InterceptorsPreviewNamespaces>$(InterceptorsPreviewNamespaces);AspectGenerator</InterceptorsPreviewNamespaces>
     </PropertyGroup>
 
     <ItemGroup>
+        <!-- Add AG package. -->
         <PackageReference Include="AspectGenerator" Version="0.0.5-preview" />
     </ItemGroup>
 </Project>
 ```
 
-Program.cs:
+When you add AG package to your project, it generates `Aspect` attribute and supported environment. See more details [here](https://github.com/igor-tkachev/AspectGenerator/blob/master/Examples/TransactionAspect/obj/GeneratedFiles/AspectGenerator/AspectGenerator.AspectSourceGenerator/AspectAttribute.g.cs).
 
-```cs
+Now you can define your own aspects which are just attributes decorated with `Aspect` attribute.
+
+```cs=
 A.InterceptableMethod();
 
 static class A
 {
+    // Use your aspect.
+    //
     [Aspects.Intercept]
     public static void InterceptableMethod()
     {
@@ -153,6 +164,8 @@ namespace Aspects
 {
     using AspectGenerator;
 
+    // Define your own aspect.
+    //
     [Aspect(
         OnBeforeCall = nameof(OnBeforeCall)
         )]
