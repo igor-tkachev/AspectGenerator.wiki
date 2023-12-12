@@ -429,7 +429,7 @@ public static async System.Threading.Tasks.Task<int> InterceptableMethodAsync_In
 
 If you specify regular method and you do not specify asynchronous methods, AG will generate call to regular methods instead.
 
-### OnInit
+#### OnInit
 
 The `OnInit` method is called when the method interception is initialized. You can use it to initialize or recreate provided `InterceptorInfo` object. As you can see from the generated code, the `OnInit` method is called as a static method of the aspect class and should have the following signature:
 
@@ -437,7 +437,7 @@ The `OnInit` method is called when the method interception is initialized. You c
 public static InterceptInfo<T> OnInit<T>(InterceptInfo<T> info);
 ```
 
-### OnUsing(Async)
+#### OnUsing(Async)
 
 The `OnUsing` method is called to wrap the intercepted method in a `using` block. The `OnUsing` method is called as a static method of the aspect class and should have the following signatures:
 
@@ -465,7 +465,7 @@ Asynchronous version of the `OnUsing` method has the following signatures:
 public static IAsyncDisposable? OnUsingAsync<T>(InterceptInfo<T> info);
 ```
 
-### OnBeforeCall(Async)
+#### OnBeforeCall(Async)
 
 The `OnBeforeCall` method is called before the intercepted method is called. The `OnBeforeCall` method is called as a static method of the aspect class and should have the following signatures:
 
@@ -484,11 +484,11 @@ You can also define specific generic versions of the `OnBeforeCall` method for d
 > [!NOTE]
 > This method can change the `InterceptResult` property of the `InterceptInfo` object to control the interception process. If you set the `InterceptResult` property to `InterceptResult.Return`, the intercepted method will not be called and the `OnAfterCall` method will not be called either.
 
-### OnCall
+#### OnCall
 
 The `OnCall` method is called instead of the intercepted method. The `OnCall` method is called as a static method of the aspect class and should have the signatures similar to the intercepted method. If you do not specify the `OnCall` method, the intercepted method will be called instead.
 
-### OnAfterCall(Async)
+#### OnAfterCall(Async)
 
 The `OnAfterCall` method is called after the intercepted method is called. The `OnAfterCall` method is called as a static method of the aspect class and should have the following signatures:
 
@@ -504,7 +504,7 @@ public static Task OnAfterCallAsync<T>(InterceptInfo<T> info)
 
 You can also define specific generic versions of the `OnAfterCall` method for different types.
 
-### OnCatch(Async)
+#### OnCatch(Async)
 
 The `OnCatch` method is called when the intercepted method throws an exception. The `OnCatch` method is called as a static method of the aspect class and should have the following signatures:
 
@@ -523,7 +523,7 @@ You can also define specific generic versions of the `OnCatch` method for differ
 > [!NOTE]
 > This method can change the `InterceptResult` property of the `InterceptInfo` object to control the interception process. If you set the `InterceptResult` property to `InterceptResult.IgnoreThrow`, the exception will not be rethrown.
 
-### OnFinally(Async)
+#### OnFinally(Async)
 
 The `OnFinally` method is called when the intercepted method exits. The `OnFinally` method is called as a static method of the aspect class and should have the following signatures:
 
@@ -538,3 +538,64 @@ public static Task OnFinallyAsync<T>(InterceptInfo<T> info)
 ```
 
 You can also define specific generic versions of the `OnFinally` method for different types.
+
+### Controlling the code generation
+
+In addition, you can control the code generation process by specifying the following properties of the `Aspect` attribute:
+
+| Property           | Description                                                                          | Type |
+| ------------------ | ------------------------------------------------------------------------------------ | ---- |
+| `PassArguments`    | Specifies whether to pass the intercepted method arguments to the aspect.            | bool |
+| `UseInterceptType` | Specifies whether to use the `InterceptType` property of the `InterceptInfo` object. | bool |
+
+#### PassArguments
+
+The `PassArguments` property specifies whether to pass the intercepted method arguments to the aspect. If you set the `PassArguments` property to `true`, the `InterceptInfo` object will contain the `MethodArguments` property with the array of the intercepted method arguments.
+
+```cs
+public static string ArgumentsInMethod_Interceptor(string s, int i, in bool b, ref int? _)
+{
+    var __args__ = new object?[] { s, i, b, _ };                            // Prepare arguments
+
+    // Aspects.ArgumentsAttribute
+    //
+    var __info__0 = new AspectGenerator.InterceptInfo<string>
+    {
+        MemberInfo      = ArgumentsInMethod_Interceptor_MemberInfo,
+        AspectType      = typeof(Aspects.ArgumentsAttribute),
+        AspectArguments = ArgumentsInMethod_Interceptor_AspectArguments_0,
+        MethodArguments = __args__,                                         // Pass arguments
+    };
+
+    __info__0.ReturnValue = AspectGenerator.Tests.UnitTests.ArgumentsInMethod(s, i, in b, ref _);
+
+    Aspects.ArgumentsAttribute.OnAfterCall(__info__0);
+
+    return __info__0.ReturnValue;
+}
+```
+
+#### UseInterceptType
+
+The `UseInterceptType` property specifies whether to use the `InterceptType` property of the `InterceptInfo` object. If you set the `UseInterceptType` property to `true`, the `InterceptInfo` object will contain the `InterceptType` property with the type of the interception.
+
+```cs
+public static string ExtensionMethod_Interceptor(this AspectGenerator.Tests.UnitTests __this__, int value)
+{
+    // Aspects.TestAspectAttribute
+    //
+    var __info__0 = new AspectGenerator.InterceptInfo<string>
+    {
+        MemberInfo      = ExtensionMethod_Interceptor_MemberInfo,
+        AspectType      = typeof(Aspects.TestAspectAttribute),
+        AspectArguments = ExtensionMethod_Interceptor_AspectArguments_0,
+    };
+
+    __info__0.ReturnValue = AspectGenerator.Tests.TestCodeExtensions.ExtensionMethod(__this__, value);
+
+    __info__0.InterceptType = AspectGenerator.InterceptType.OnAfterCall;    // Use InterceptType
+    Aspects.TestAspectAttribute.OnAfterCall(__info__0);
+
+    return __info__0.ReturnValue;
+}
+```
