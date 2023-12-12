@@ -260,7 +260,8 @@ namespace AspectGenerator
 AG generates the `Aspect` attribute and support classes for you.
 
 > [!TIP]
-> If you want to see the generated code, add the following lines to your project file:
+
+ If you want to see the generated code, add the following lines to your project file:
 
 ```xml
 <PropertyGroup>
@@ -270,7 +271,7 @@ AG generates the `Aspect` attribute and support classes for you.
 </PropertyGroup>
 ```
 
-> Now you can find the generated code in `obj/GeneratedFiles/AspectGenerator/AspectGenerator.AspectSourceGenerator/AspectAttribute.g.cs` file.
+ Now you can find the generated code in `obj/GeneratedFiles/AspectGenerator/AspectGenerator.AspectSourceGenerator/AspectAttribute.g.cs` file.
 
 ### Controlling the interception process
 
