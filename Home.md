@@ -429,12 +429,49 @@ The `OnInit` method is called when the method interception is initialized. You c
 public static InterceptInfo<T> OnInit<T>(InterceptInfo<T> info);
 ```
 
-### OnUsing
+### OnUsing(Async)
 
-The `OnUsing` method is called to wrap the intercepted method in a `using` block. The `OnUsing` method is called as an instance method of the aspect class and should have the following signatures:
+The `OnUsing` method is called to wrap the intercepted method in a `using` block. The `OnUsing` method is called as a static method of the aspect class and should have the following signatures:
+
+```cs
+public static IDisposable? OnUsing(InterceptInfo info);
+// or
+public static IDisposable? OnUsing<T>(InterceptInfo<T> info);
+```
+
+Also you can define more than one generic version of the `OnUsing` method for different types:
 
 ```cs
 public static IDisposable? OnUsing<T>(InterceptInfo<T> info);
-// or
-public static IDisposable? OnUsing(InterceptInfo info);
+
+public static IDisposable? OnUsing<int>(InterceptInfo<int> info);
+
+public static IDisposable? OnUsing<string>(InterceptInfo<string> info);
 ```
+
+In this case, the compiler will choose the most specific version of the `OnUsing` method.
+
+Asynchronous version of the `OnUsing` method has the following signatures:
+
+```cs
+public static IAsyncDisposable? OnUsingAsync<T>(InterceptInfo<T> info);
+```
+
+### OnBeforeCall(Async)
+
+The `OnBeforeCall` method is called before the intercepted method is called. The `OnBeforeCall` method is called as a static method of the aspect class and should have the following signatures:
+
+```cs
+public static void OnBeforeCall(InterceptInfo info);
+
+public static void OnBeforeCall<T>(InterceptInfo<T> info);
+
+public static Task OnBeforeCallAsync(InterceptInfo info)
+
+public static Task OnBeforeCallAsync<T>(InterceptInfo<T> info)
+```
+
+You can also define specific generic versions of the `OnBeforeCall` method for different types.
+
+> [!NOTE]
+> This method can change the `InterceptResult` property of the `InterceptInfo` object to control the interception process. If you set the `InterceptResult` property to `InterceptResult.Return`, the intercepted method will not be called and the `OnAfterCall` method will not be called either. If you set the `InterceptResult` property to `InterceptResult.ReThrow`, the intercepted method will not be called and the `OnCatch` method will be called instead.
