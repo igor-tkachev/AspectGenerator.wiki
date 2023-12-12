@@ -255,6 +255,31 @@ namespace AspectGenerator
 
 # Creating your own aspect
 
+## `InterceptInfo<T>`
+
+The `InterceptInfo` class contains information about the intercepted method. It has the following properties:
+
+| `InterceptInfo` Properties | Description                                                        | Type                       |
+| ----------------- | --------------------------------------------------------------------------- | -------------------------- |
+| `IntercepType`    | The type of the interception. See below for more information.               | InterceptType              |
+| `InterceptResult` | The result of the interception. See below for more information.             | InterceptResult            |
+| `Exception`       | The exception thrown by the intercepted method.                             | Exception?                  |
+| `MemberInfo`      | The `MethodInfo` object of the intercepted method.                          | MemberInfo                 |
+| `MethodArguments` | The array of the intercepted method arguments.                              | object?[]?                 |
+| `AspectType`      | The `Type` object of the aspect.                                            | Type                       |
+| `AspectArguments` | The dictionary of aspect arguments.                                         | Dictionary<string,object?> |
+| `PreviousInfo`    | The previous `InterceptInfo` object if more than one aspect is specified.   | InterceptInfo?             |
+| `Tag`             | The tag object. You can use it to pass information between aspect methods.  | object?                    |
+
+The `InterceptInfo<T>` class is a generic version of the `InterceptInfo` class. It has the following additional properties:
+
+| InterceptInfo\<T\> | Description                                 | Type |
+| ------------------ | ------------------------------------------- | ---- |
+| `ReturnValue`      | The return value of the intercepted method. | T    |
+
+> [!NOTE]
+> If you want to change the return value of the intercepted method, you should use the generic version of the `InterceptInfo` class.
+
 ## Aspect attribute
 
 AG generates the `Aspect` attribute and support classes for you.
@@ -403,23 +428,6 @@ public static async System.Threading.Tasks.Task<int> InterceptableMethodAsync_In
 ```
 
 If you specify regular method and you do not specify asynchronous methods, AG will generate call to regular methods instead.
-
-### InterceptInfo\<T\>
-
-The `InterceptInfo` class contains information about the intercepted method. It has the following properties:
-
-| Property          | Description                                                                 | Type                       |
-| ----------------- | --------------------------------------------------------------------------- | -------------------------- |
-| `IntercepType`    | The type of the interception. See below for more information.               | InterceptType              |
-| `InterceptResult` | The result of the interception. See below for more information.             | InterceptResult            |
-| `Exception`       | The exception thrown by the intercepted method.                             | Exception?                  |
-| `MemberInfo`      | The `MethodInfo` object of the intercepted method.                          | MemberInfo                 |
-| `MethodArguments` | The array of the intercepted method arguments.                              | object?[]?                 |
-| `AspectType`      | The `Type` object of the aspect.                                            | Type                       |
-| `AspectArguments` | The dictionary of aspect arguments.                                         | Dictionary<string,object?> |
-| `PreviousInfo`    | The previous `InterceptInfo` object if more than one aspect is specified.   | InterceptInfo?             |
-| `Tag`             | The tag object. You can use it to pass information between aspect methods.  | object?                    |
-| `ReturnValue`     | The return value of the intercepted method.                                 | T                          |
 
 ### OnInit
 
