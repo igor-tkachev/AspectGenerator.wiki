@@ -278,7 +278,7 @@ The `Aspect` attribute allows you to specify the following methods to control th
 
 | Method                | Description                                               |
 | --------------------- | --------------------------------------------------------- |
-| `OnInit(Async)`       | Called when the method interception is initialized.       |
+| `OnInit`              | Called when the method interception is initialized.       |
 | `OnUsing(Async)`      | Called to wrap the intercepted method in a `using` block. |
 | `OnBeforeCall(Async)` | Called before the intercepted method is called.           |
 | `OnCall`              | Called instead of the intercepted method.                 |
@@ -349,4 +349,92 @@ public static int InterceptableMethod_Interceptor()
 
     return __info__0.ReturnValue;
 }
+```
+
+#### Asynchronous methods
+
+You can specify asynchronous methods as well:
+
+```cs
+public static async System.Threading.Tasks.Task<int> InterceptableMethodAsync_Interceptor()
+{
+    // Aspects.MyAspectAttribute
+    //
+    var __info__0 = new AspectGenerator.InterceptInfo<int>
+    {
+        MemberInfo      = InterceptableMethodAsync_Interceptor_MemberInfo,
+        AspectType      = typeof(Aspects.MyAspectAttribute),
+        AspectArguments = InterceptableMethodAsync_Interceptor_AspectArguments_0,
+    };
+
+    __info__0 = Aspects.MyAspectAttribute.OnInit(__info__0);
+
+    await using (Aspects.MyAspectAttribute.OnUsingAsync(__info__0))
+    {
+        try
+        {
+            await Aspects.MyAspectAttribute.OnBeforeCallAsync(__info__0);
+
+            if (__info__0.InterceptResult != AspectGenerator.InterceptResult.Return)
+            {
+                __info__0.ReturnValue = await A.InterceptableMethodAsync();
+
+                await Aspects.MyAspectAttribute.OnAfterCallAsync(__info__0);
+            }
+        }
+        catch (Exception __ex__)
+        {
+            __info__0.Exception       = __ex__;
+            __info__0.InterceptResult = AspectGenerator.InterceptResult.ReThrow;
+
+            await Aspects.MyAspectAttribute.OnCatchAsync(__info__0);
+
+            if (__info__0.InterceptResult == AspectGenerator.InterceptResult.ReThrow)
+                throw;
+        }
+        finally
+        {
+            await Aspects.MyAspectAttribute.OnFinallyAsync(__info__0);
+        }
+    }
+
+    return __info__0.ReturnValue;
+}
+```
+
+If you specify regular method and you do not specify asynchronous methods, AG will generate call to regular methods instead.
+
+### InterceptInfo\<T\>
+
+The `InterceptInfo` class contains information about the intercepted method. It has the following properties:
+
+| Property          | Description                                                                 | Type                       |
+| ----------------- | --------------------------------------------------------------------------- | -------------------------- |
+| `IntercepType`    | The type of the interception. See below for more information.               | InterceptType              |
+| `InterceptResult` | The result of the interception. See below for more information.             | InterceptResult            |
+| `Exception`       | The exception thrown by the intercepted method.                             | Exception?                  |
+| `MemberInfo`      | The `MethodInfo` object of the intercepted method.                          | MemberInfo                 |
+| `MethodArguments` | The array of the intercepted method arguments.                              | object?[]?                 |
+| `AspectType`      | The `Type` object of the aspect.                                            | Type                       |
+| `AspectArguments` | The dictionary of aspect arguments.                                         | Dictionary<string,object?> |
+| `PreviousInfo`    | The previous `InterceptInfo` object if more than one aspect is specified.   | InterceptInfo?             |
+| `Tag`             | The tag object. You can use it to pass information between aspect methods.  | object?                    |
+| `ReturnValue`     | The return value of the intercepted method.                                 | T                          |
+
+### OnInit
+
+The `OnInit` method is called when the method interception is initialized. You can use it to initialize or recreate provided `InterceptorInfo` object. As you can see from the generated code, the `OnInit` method is called as a static method of the aspect class and should have the following signature:
+
+```cs
+public static InterceptInfo<T> OnInit<T>(InterceptInfo<T> info);
+```
+
+### OnUsing
+
+The `OnUsing` method is called to wrap the intercepted method in a `using` block. The `OnUsing` method is called as an instance method of the aspect class and should have the following signatures:
+
+```cs
+public static IDisposable? OnUsing<T>(InterceptInfo<T> info);
+// or
+public static IDisposable? OnUsing(InterceptInfo info);
 ```
