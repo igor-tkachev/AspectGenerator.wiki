@@ -301,15 +301,16 @@ AG generates the `Aspect` attribute and support classes for you.
 
 The `Aspect` attribute allows you to specify the following methods to control the interception process:
 
-| Method                | Description                                               |
-| --------------------- | --------------------------------------------------------- |
-| `OnInit`              | Called when the method interception is initialized.       |
-| `OnUsing(Async)`      | Called to wrap the intercepted method in a `using` block. |
-| `OnBeforeCall(Async)` | Called before the intercepted method is called.           |
-| `OnCall`              | Called instead of the intercepted method.                 |
-| `OnAfterCall(Async)`  | Called after the intercepted method is called.            |
-| `OnCatch(Async)`      | Called when the intercepted method throws an exception.   |
-| `OnFinally(Async)`    | Called when the intercepted method exits.                 |
+| Method                | Description                                               | Type      |
+| --------------------- | --------------------------------------------------------- | --------- |
+| `OnInit`              | Called when the method interception is initialized.       | string?   |
+| `OnUsing(Async)`      | Called to wrap the intercepted method in a `using` block. | string?   |
+| `OnBeforeCall(Async)` | Called before the intercepted method is called.           | string?   |
+| `OnCall`              | Called instead of the intercepted method.                 | string?   |
+| `OnAfterCall(Async)`  | Called after the intercepted method is called.            | string?   |
+| `OnCatch(Async)`      | Called when the intercepted method throws an exception.   | string?   |
+| `OnFinally(Async)`    | Called when the intercepted method exits.                 | string?   |
+| `InterceptedMethods`  | Specifies which methods to intercept.                     | string[]? |
 
 To specify a method, just set the corresponding property of the `Aspect` attribute:
 
@@ -539,15 +540,37 @@ public static Task OnFinallyAsync<T>(InterceptInfo<T> info)
 
 You can also define specific generic versions of the `OnFinally` method for different types.
 
+#### InterceptedMethods
+
+Tipically, you do not need to specify the `InterceptedMethods` property. AG will intercept all methods decorated with your aspects. However, you can specify the `InterceptedMethods` property to intercept methods explicitly. The `InterceptedMethods` property should contain the array of the method names to intercept.
+
+```cs
+[Aspect(
+    OnAfterCall = nameof(OnAfterCall),
+    InterceptedMethods = new[]
+    {
+        "string.Substring(int)"
+    }
+)]
+sealed class InterceptMethodsAttribute
+{
+    public static void OnAfterCall(InterceptInfo<string> info)
+    {
+        info.ReturnValue += " + InterceptMethods aspect.";
+    }
+}
+```
+
+Now the `Substring` method will be intercepted across the project and will return some unexpected results.
+
 ### Controlling the code generation
 
 In addition, you can control the code generation process by specifying the following properties of the `Aspect` attribute:
 
-| Property             | Description                                                                          | Type      |
-| -------------------- | ------------------------------------------------------------------------------------ | --------- |
-| `PassArguments`      | Specifies whether to pass the intercepted method arguments to the aspect.            | bool      |
-| `UseInterceptType`   | Specifies whether to use the `InterceptType` property of the `InterceptInfo` object. | bool      |
-| `InterceptedMethods` | Specifies which methods to intercept.                                                | string[]? |
+| Property           | Description                                                                          | Type |
+| ------------------ | ------------------------------------------------------------------------------------ | ---- |
+| `PassArguments`    | Specifies whether to pass the intercepted method arguments to the aspect.            | bool |
+| `UseInterceptType` | Specifies whether to use the `InterceptType` property of the `InterceptInfo` object. | bool |
 
 #### PassArguments
 
@@ -600,29 +623,6 @@ public static string ExtensionMethod_Interceptor(this AspectGenerator.Tests.Unit
     return __info__0.ReturnValue;
 }
 ```
-
-#### InterceptedMethods
-
-Tipically, you do not need to specify the `InterceptedMethods` property. AG will intercept all methods decorated with your aspects. However, you can specify the `InterceptedMethods` property to intercept methods explicitly. The `InterceptedMethods` property should contain the array of the method names to intercept.
-
-```cs
-[Aspect(
-    OnAfterCall = nameof(OnAfterCall),
-    InterceptedMethods = new[]
-    {
-        "string.Substring(int)"
-    }
-)]
-sealed class InterceptMethodsAttribute
-{
-    public static void OnAfterCall(InterceptInfo<string> info)
-    {
-        info.ReturnValue += " + InterceptMethods aspect.";
-    }
-}
-```
-
-Now the `Substring` method will be intercepted across the project and will return some unexpected results.
 
 # Copilot makes some fun
 
