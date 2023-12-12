@@ -474,4 +474,59 @@ public static Task OnBeforeCallAsync<T>(InterceptInfo<T> info)
 You can also define specific generic versions of the `OnBeforeCall` method for different types.
 
 > [!NOTE]
-> This method can change the `InterceptResult` property of the `InterceptInfo` object to control the interception process. If you set the `InterceptResult` property to `InterceptResult.Return`, the intercepted method will not be called and the `OnAfterCall` method will not be called either. If you set the `InterceptResult` property to `InterceptResult.ReThrow`, the intercepted method will not be called and the `OnCatch` method will be called instead.
+> This method can change the `InterceptResult` property of the `InterceptInfo` object to control the interception process. If you set the `InterceptResult` property to `InterceptResult.Return`, the intercepted method will not be called and the `OnAfterCall` method will not be called either.
+
+### OnCall
+
+The `OnCall` method is called instead of the intercepted method. The `OnCall` method is called as a static method of the aspect class and should have the signatures similar to the intercepted method. If you do not specify the `OnCall` method, the intercepted method will be called instead.
+
+### OnAfterCall(Async)
+
+The `OnAfterCall` method is called after the intercepted method is called. The `OnAfterCall` method is called as a static method of the aspect class and should have the following signatures:
+
+```cs
+public static void OnAfterCall(InterceptInfo info);
+
+public static void OnAfterCall<T>(InterceptInfo<T> info);
+
+public static Task OnAfterCallAsync(InterceptInfo info)
+
+public static Task OnAfterCallAsync<T>(InterceptInfo<T> info)
+```
+
+You can also define specific generic versions of the `OnAfterCall` method for different types.
+
+### OnCatch(Async)
+
+The `OnCatch` method is called when the intercepted method throws an exception. The `OnCatch` method is called as a static method of the aspect class and should have the following signatures:
+
+```cs
+public static void OnCatch(InterceptInfo info);
+
+public static void OnCatch<T>(InterceptInfo<T> info);
+
+public static Task OnCatchAsync(InterceptInfo info)
+
+public static Task OnCatchAsync<T>(InterceptInfo<T> info)
+```
+
+You can also define specific generic versions of the `OnCatch` method for different types.
+
+> [!NOTE]
+> This method can change the `InterceptResult` property of the `InterceptInfo` object to control the interception process. If you set the `InterceptResult` property to `InterceptResult.IgnoreThrow`, the exception will not be rethrown.
+
+### OnFinally(Async)
+
+The `OnFinally` method is called when the intercepted method exits. The `OnFinally` method is called as a static method of the aspect class and should have the following signatures:
+
+```cs
+public static void OnFinally(InterceptInfo info);
+
+public static void OnFinally<T>(InterceptInfo<T> info);
+
+public static Task OnFinallyAsync(InterceptInfo info)
+
+public static Task OnFinallyAsync<T>(InterceptInfo<T> info)
+```
+
+You can also define specific generic versions of the `OnFinally` method for different types.
