@@ -260,8 +260,7 @@ namespace AspectGenerator
 AG generates the `Aspect` attribute and support classes for you.
 
 > [!TIP]
-
- If you want to see the generated code, add the following lines to your project file:
+> If you want to see the generated code, add the following lines to your project file:
 
 ```xml
 <PropertyGroup>
