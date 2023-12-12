@@ -141,7 +141,7 @@ Let's modify our project to utilize AG:
 </Project>
 ```
 
-When you add AG package to your project, it generates the `Aspect` attribute and supported environment. Fully generated code can be found [here](https://github.com/igor-tkachev/AspectGenerator/blob/master/Examples/TransactionAspect/obj/GeneratedFiles/AspectGenerator/AspectGenerator.AspectSourceGenerator/AspectAttribute.g.cs).
+When you add AG package to your project, it generates the `Aspect` attribute and support classes. Fully generated code can be found [here](https://github.com/igor-tkachev/AspectGenerator/blob/master/Examples/TransactionAspect/obj/GeneratedFiles/AspectGenerator/AspectGenerator.AspectSourceGenerator/AspectAttribute.g.cs).
 
 Now you can define your own aspects which are just attributes decorated with the `Aspect` attribute.
 
@@ -254,6 +254,25 @@ namespace AspectGenerator
 ```
 
 # Creating your own aspect
+
+## Aspect attribute
+
+AG generates the `Aspect` attribute and support classes for you.
+
+> [!TIP]
+> If you want to see the generated code, add the following lines to your project file:
+
+```xml
+<PropertyGroup>
+    <!-- Add these lines if you want to see generated code. -->
+    <EmitCompilerGeneratedFiles>true</EmitCompilerGeneratedFiles>
+    <CompilerGeneratedFilesOutputPath>$(BaseIntermediateOutputPath)\GeneratedFiles</CompilerGeneratedFilesOutputPath>
+</PropertyGroup>
+```
+
+> Now you can find the generated code in `obj/GeneratedFiles/AspectGenerator/AspectGenerator.AspectSourceGenerator/AspectAttribute.g.cs` file.
+
+### Controlling the interception process
 
 The `Aspect` attribute allows you to specify the following methods to control the interception process:
 
