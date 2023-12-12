@@ -241,7 +241,6 @@ namespace AspectGenerator
                 AspectArguments = InterceptableMethod_Interceptor_AspectArguments_0,
             };
 
-            __info__0.InterceptType = AspectGenerator.InterceptType.OnBeforeCall;
             Aspects.InterceptAttribute.OnBeforeCall(__info__0);
 
             if (__info__0.InterceptResult != AspectGenerator.InterceptResult.Return)
@@ -256,3 +255,79 @@ namespace AspectGenerator
 
 # Creating your own aspect
 
+The `Aspect` attribute allows you to specify the following methods to control the interception process:
+
+| Method                | Description                                               |
+| --------------------- | --------------------------------------------------------- |
+| `OnInit(Async)`       | Called when the method interception is initialized.       |
+| `OnUsing(Async)`      | Called to wrap the intercepted method in a `using` block. |
+| `OnBeforeCall(Async)` | Called before the intercepted method is called.           |
+| `OnCall`              | Called instead of the intercepted method.                 |
+| `OnAfterCall(Async)`  | Called after the intercepted method is called.            |
+| `OnCatch(Async)`      | Called when the intercepted method throws an exception.   |
+| `OnFinally(Async)`    | Called when the intercepted method exits.                 |
+
+To specify a method, just set the corresponding property of the `Aspect` attribute:
+
+```cs
+[Aspect(
+    OnBeforeCall = nameof(OnBeforeCall)
+    )]
+[AttributeUsage(AttributeTargets.Method, AllowMultiple = true)]
+class InterceptAttribute : Attribute
+{
+    public static void OnBeforeCall(InterceptInfo info)
+    {
+        Console.WriteLine("aspected");
+    }
+}
+```
+
+You can specify one or more methods. If you specify more than one method, they will be called in the the folowing order:
+
+```cs
+public static int InterceptableMethod_Interceptor()
+{
+    // Aspects.MyAspectAttribute
+    //
+    var __info__0 = new AspectGenerator.InterceptInfo<int>
+    {
+        MemberInfo      = InterceptableMethod_Interceptor_MemberInfo,
+        AspectType      = typeof(Aspects.MyAspectAttribute),
+        AspectArguments = InterceptableMethod_Interceptor_AspectArguments_0,
+    };
+
+    __info__0 = Aspects.MyAspectAttribute.OnInit(__info__0);                        // OnInit
+
+    using (Aspects.MyAspectAttribute.OnUsing(__info__0))                            // OnUsing
+    {
+        try
+        {
+            Aspects.MyAspectAttribute.OnBeforeCall(__info__0);                      // OnBeforeCall
+
+            if (__info__0.InterceptResult != AspectGenerator.InterceptResult.Return)
+            {
+                __info__0.ReturnValue = A.InterceptableMethod();
+
+                Aspects.MyAspectAttribute.OnAfterCall(__info__0);                   // OnAfterCall
+            }
+        }
+        catch (Exception __ex__)
+        {
+            __info__0.Exception       = __ex__;
+            __info__0.InterceptResult = AspectGenerator.InterceptResult.ReThrow;
+
+            Aspects.MyAspectAttribute.OnCatch(__info__0);                           // OnCatch
+
+            if (__info__0.InterceptResult == AspectGenerator.InterceptResult.ReThrow)
+                throw;
+        }
+        finally
+        {
+            Aspects.MyAspectAttribute.OnFinally(__info__0);                         // OnFinally
+        }
+    }
+
+    return __info__0.ReturnValue;
+}
+```
