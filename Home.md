@@ -543,7 +543,7 @@ You can also define specific generic versions of the `OnFinally` method for diff
 
 #### InterceptMethods
 
-Tipically, you do not need to specify the `InterceptMethods` property. AG will intercept all methods decorated with your aspects. However, you can specify the `InterceptedMethods` property to intercept methods explicitly. The `InterceptedMethods` property should contain the array of the method names to intercept.
+Tipically, you do not need to specify the `InterceptMethods` property. AG will intercept all methods decorated with your aspects. However, you can specify the `InterceptMethods` property to intercept methods explicitly. The `InterceptMethods` property should contain the array of the method names to intercept.
 
 ```cs
 [Aspect(
@@ -563,6 +563,9 @@ sealed class InterceptMethodsAttribute
 ```
 
 Now the `Substring` method will be intercepted across the project and will return some unexpected results.
+
+> [!WARNING]
+> Disclaimer: this stunt is performed by a trained professional. Please do not try this on production.
 
 ### Controlling the code generation
 
