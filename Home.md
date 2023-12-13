@@ -112,7 +112,8 @@ interceptor
 
 ## Use AspectGenerator
 
-The `InterceptsLocation` attribute is design to be used by **source generators** only. It requires an absolute path to file, line and character position, making direct use impractical.
+The `InterceptsLocation` attribute is designed to be used by **source generators** only. 
+It requires an absolute path to file, line and character position, making direct use impractical.
 
 AspectGenerator (AG) is one such source generators.
 
