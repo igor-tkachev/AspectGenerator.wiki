@@ -667,7 +667,7 @@ sealed class UsingAttribute : Attribute
 
 By default AG uses `class InterceptInfo<T>` to pass information about the intercepted method. If you set the `UseInterceptData` property to `true`, AG will use `struct InterceptData<T>` instead.
 
-This feature can be uses to optimize the performance of the garbage collector. 
+This feature can be used to optimize the performance of the garbage collector. 
 If you use `struct InterceptData<T>`, the `InterceptData<T>` object will be allocated on the stack and will be collected automatically when the method exits. 
 If you use `class InterceptInfo<T>`, the `InterceptInfo<T>` object will be allocated on the heap and will be collected by the garbage collector.
 
