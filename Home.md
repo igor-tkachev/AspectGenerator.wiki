@@ -543,7 +543,10 @@ You can also define specific generic versions of the `OnFinally` method for diff
 
 #### InterceptMethods
 
-Tipically, you do not need to specify the `InterceptMethods` property. AG will intercept all methods decorated with your aspects. However, you can specify the `InterceptMethods` property to intercept methods explicitly. The `InterceptMethods` property should contain the array of the method names to intercept.
+Tipically, you do not need to specify the `InterceptMethods` property. 
+AG will intercept all methods decorated with your aspects. 
+However, you can specify the `InterceptMethods` property to intercept methods explicitly. 
+The `InterceptMethods` property should contain the array of the method names to intercept.
 
 ```cs
 [Aspect(
@@ -565,7 +568,7 @@ sealed class InterceptMethodsAttribute
 Now the `Substring` method will be intercepted across the project and will return some unexpected results.
 
 > [!WARNING]
-> Disclaimer: this stunt is performed by a trained professional. Please do not try this on production.
+> Disclaimer: this stunt is performed by a trained professionals. Please do not try this on production.
 
 ### Controlling the code generation
 
@@ -575,10 +578,12 @@ In addition, you can control the code generation process by specifying the follo
 | ------------------ | ------------------------------------------------------------------------------------ | ---- |
 | `PassArguments`    | Specifies whether to pass the intercepted method arguments to the aspect.            | bool |
 | `UseInterceptType` | Specifies whether to use the `InterceptType` property of the `InterceptInfo` object. | bool |
+| `UseInterceptData` | Specifies whether to use `struct InterceptData` or `class InterceptInfo` to pass information about the intercepted method. | bool |
 
 #### PassArguments
 
-The `PassArguments` property specifies whether to pass the intercepted method arguments to the aspect. If you set the `PassArguments` property to `true`, the `InterceptInfo` object will contain the `MethodArguments` property with the array of the intercepted method arguments.
+The `PassArguments` property specifies whether to pass the intercepted method arguments to the aspect. 
+If you set the `PassArguments` property to `true`, the `InterceptInfo` object will contain the `MethodArguments` property with the array of the intercepted method arguments.
 
 ```cs
 public static string ArgumentsInMethod_Interceptor(string s, int i, in bool b, ref int? _)
@@ -627,6 +632,44 @@ public static string ExtensionMethod_Interceptor(this AspectGenerator.Tests.Unit
     return __info__0.ReturnValue;
 }
 ```
+
+#### UseInterceptData
+
+AG can provide information about the intercepted method in two ways: by using `struct InterceptData<T>` or by using `class InterceptInfo<T>`.
+These data structures are similar except:
+
+- `InterceptData<T>` is a `struct` and `InterceptInfo<T>` is a `class`.
+- `InterceptData<T>` does not have the `PreviousInfo` property.
+- `InterceptData<T>` does not have non-generic version.
+
+Also you have to use `ref` keyword to specify `InterceptData<T>` as a parameter of the aspect method.
+
+```cs
+[Aspect(
+    OnUsing          = nameof(OnUsing),
+    OnUsingAsync     = nameof(OnUsingAsync),
+    UseInterceptData = true
+    )]
+[AttributeUsage(AttributeTargets.Method, Inherited = false, AllowMultiple = true)]
+sealed class UsingAttribute : Attribute
+{
+    public static IDisposable? OnUsing<T>(ref InterceptData<T> info)
+    {
+        return null;
+    }
+
+    public static IAsyncDisposable? OnUsingAsync<T>(ref InterceptData<T> info)
+    {
+        return null;
+    }
+}
+```
+
+By default AG uses `class InterceptInfo<T>` to pass information about the intercepted method. If you set the `UseInterceptData` property to `true`, AG will use `struct InterceptData<T>` instead.
+
+This feature can be uses to optimize the performance of the garbage collector. 
+If you use `struct InterceptData<T>`, the `InterceptData<T>` object will be allocated on the stack and will be collected automatically when the method exits. 
+If you use `class InterceptInfo<T>`, the `InterceptInfo<T>` object will be allocated on the heap and will be collected by the garbage collector.
 
 ## Configuration settings
 
