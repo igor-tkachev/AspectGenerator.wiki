@@ -10,7 +10,7 @@ AspectTest.csproj:
 <Project Sdk="Microsoft.NET.Sdk">
     <PropertyGroup>
         <OutputType>Exe</OutputType>
-        <TargetFramework>net8.0</TargetFramework>
+        <TargetFramework>net10.0</TargetFramework>
         <ImplicitUsings>enable</ImplicitUsings>
         <Nullable>enable</Nullable>
     </PropertyGroup>
@@ -49,12 +49,12 @@ Modified project file:
 <Project Sdk="Microsoft.NET.Sdk">
     <PropertyGroup>
         <OutputType>Exe</OutputType>
-        <TargetFramework>net8.0</TargetFramework>
+        <TargetFramework>net10.0</TargetFramework>
         <ImplicitUsings>enable</ImplicitUsings>
         <Nullable>enable</Nullable>
 
         <-- Add this line. -->
-        <InterceptorsPreviewNamespaces>$(InterceptorsPreviewNamespaces);Interceptors</InterceptorsPreviewNamespaces>
+        <InterceptorsNamespaces>$(InterceptorsNamespaces);Interceptors</InterceptorsNamespaces>
     </PropertyGroup>
 </Project>
 ```
@@ -82,7 +82,7 @@ namespace Interceptors
         // 'InterceptsLocation' attribute tells compiler to replace call to `InterceptableMethod`
         // with call to `InterceptorMethod`.
         //
-        [InterceptsLocation(@"P:\Test\AspectTest\Program.cs", line: 1, character: 3)]
+        [InterceptsLocation(version: 1, data: "...")]
         public static void InterceptorMethod()
         {
             Console.WriteLine("interceptor");
@@ -95,7 +95,7 @@ namespace Interceptors
 namespace System.Runtime.CompilerServices
 {
     [AttributeUsage(AttributeTargets.Method, AllowMultiple = true)]
-    public sealed class InterceptsLocationAttribute(string filePath, int line, int character) : Attribute
+    file sealed class InterceptsLocationAttribute(int version, string data) : Attribute
     {
     }
 }
@@ -113,7 +113,8 @@ interceptor
 ## Use AspectGenerator
 
 The `InterceptsLocation` attribute is designed to be used by **source generators** only. 
-It takes a file path, line and character position as parameters, so it is not possible to use it directly.
+It takes an opaque location payload as parameters, so it is not practical to use it directly.
+Source generators should obtain this payload from Roslyn with `SemanticModel.GetInterceptableLocation(...)`.
 
 AspectGenerator (AG) is one such source generators.
 
@@ -123,12 +124,12 @@ Let's modify our project to utilize AG:
 <Project Sdk="Microsoft.NET.Sdk">
     <PropertyGroup>
         <OutputType>Exe</OutputType>
-        <TargetFramework>net8.0</TargetFramework>
+        <TargetFramework>net10.0</TargetFramework>
         <ImplicitUsings>enable</ImplicitUsings>
         <Nullable>enable</Nullable>
 
         <!-- Add this line. -->
-        <InterceptorsPreviewNamespaces>$(InterceptorsPreviewNamespaces);AspectGenerator</InterceptorsPreviewNamespaces>
+        <InterceptorsNamespaces>$(InterceptorsNamespaces);AspectGenerator</InterceptorsNamespaces>
 
         <!-- Add these lines if you want to see generated code. -->
         <EmitCompilerGeneratedFiles>true</EmitCompilerGeneratedFiles>
@@ -137,7 +138,7 @@ Let's modify our project to utilize AG:
 
     <ItemGroup>
         <!-- Add AG package. -->
-        <PackageReference Include="AspectGenerator" Version="0.0.8-preview" />
+        <PackageReference Include="AspectGenerator" Version="0.1.0-preview" />
     </ItemGroup>
 </Project>
 ```
@@ -227,10 +228,9 @@ namespace AspectGenerator
         /// </summary>
         //
         // Intercepts A.InterceptableMethod().
-        [System.Runtime.CompilerServices.InterceptsLocation(@"P:\Test\AspectTest\Program.cs", line: 1, character: 3)]
+        [global::System.Runtime.CompilerServices.InterceptsLocationAttribute(1, "...")]
         //
         [System.Runtime.CompilerServices.CompilerGenerated]
-        //[System.Diagnostics.DebuggerStepThrough]
         public static void InterceptableMethod_Interceptor()
         {
             // Aspects.InterceptAttribute
@@ -673,19 +673,44 @@ If you use `class InterceptInfo<T>`, the `InterceptInfo<T>` object will be alloc
 
 ## Configuration settings
 
-By default, AG generates your aspects in the `Interceptors` namespace. 
-You can change this behavior by specifying the `AG_InterceptorsNamespace` property in your project file:
+By default, AG generates interceptors in the `AspectGenerator` namespace.
+You can change this behavior by specifying the `AspectGeneratorInterceptorsNamespace` MSBuild property:
 
 ```xml
 <Project Sdk="Microsoft.NET.Sdk">
     <PropertyGroup>
-        <!-- Define your own namespace where AG will generate your aspects. -->
-        <AG_InterceptorsNamespace>MyInterceptors</AG_InterceptorsNamespace>
+        <!-- Define your own namespace where AG will generate interceptors. -->
+        <AspectGeneratorInterceptorsNamespace>MyInterceptors</AspectGeneratorInterceptorsNamespace>
+        <AspectGeneratorDebuggerStepThrough>false</AspectGeneratorDebuggerStepThrough>
+        <InterceptorsNamespaces>$(InterceptorsNamespaces);MyInterceptors</InterceptorsNamespaces>
     </PropertyGroup>
+</Project>
+```
 
+You can also override AspectGenerator settings with a global assembly attribute. Attribute values have higher priority than MSBuild properties:
+
+```csharp
+using AspectGenerator;
+
+[assembly: AspectGeneratorOptions(
+    GenerateApi = true,
+    PublicApi = false,
+    DebuggerStepThrough = false,
+    InterceptorsNamespace = "MyInterceptors")]
+```
+
+If `InterceptorsNamespace` is not listed in the compiler `InterceptorsNamespaces` property, AG reports a warning.
+
+To make AG MSBuild properties visible to the source generator, include them in your project or central `Directory.Build.props`:
+
+```xml
+<Project>
     <ItemGroup>
-        <!-- Add this line to make "AG_InterceptorsNamespace" property visible to compiler and AG. -->
-        <CompilerVisibleProperty Include="AG_InterceptorsNamespace" />
+        <CompilerVisibleProperty Include="AspectGeneratorGenerateApi" />
+        <CompilerVisibleProperty Include="AspectGeneratorPublicApi" />
+        <CompilerVisibleProperty Include="AspectGeneratorDebuggerStepThrough" />
+        <CompilerVisibleProperty Include="AspectGeneratorInterceptorsNamespace" />
+        <CompilerVisibleProperty Include="InterceptorsNamespaces" />
     </ItemGroup>
 </Project>
 ```
@@ -704,14 +729,15 @@ Then add the following lines to your aspect library project file:
 ```xml
 <Project Sdk="Microsoft.NET.Sdk">
     <PropertyGroup>
-        <!-- Add this line to make AG API public and visible to other projects. -->
-        <DefineConstants>$(DefineConstants);AG_PUBLIC_API</DefineConstants>
+        <!-- Generate AG API and make it public and visible to other projects. -->
+        <AspectGeneratorGenerateApi>true</AspectGeneratorGenerateApi>
+        <AspectGeneratorPublicApi>true</AspectGeneratorPublicApi>
 
-        <InterceptorsPreviewNamespaces>$(InterceptorsPreviewNamespaces);AspectGenerator</InterceptorsPreviewNamespaces>
+        <InterceptorsNamespaces>$(InterceptorsNamespaces);AspectGenerator</InterceptorsNamespaces>
     </PropertyGroup>
 
     <ItemGroup>
-        <PackageReference Include="AspectGenerator" Version="0.0.8-preview" />
+		<PackageReference Include="AspectGenerator" Version="0.1.0-preview" />
     </ItemGroup>
 </Project>
 ```
@@ -722,19 +748,19 @@ Reference your aspect library from your projects and add the following lines to 
 <Project Sdk="Microsoft.NET.Sdk">
 
     <PropertyGroup>
-        <TargetFramework>net8.0</TargetFramework>
+        <TargetFramework>net10.0</TargetFramework>
         <Nullable>enable</Nullable>
 
-        <!-- Add this line to disable AG API generation. -->
-        <DefineConstants>$(DefineConstants);AG_NOT_GENERATE_API</DefineConstants>
+        <!-- Disable AG API generation and use API from the aspect library. -->
+        <AspectGeneratorGenerateApi>false</AspectGeneratorGenerateApi>
 
-        <InterceptorsPreviewNamespaces>$(InterceptorsPreviewNamespaces);AspectGenerator</InterceptorsPreviewNamespaces>
+        <InterceptorsNamespaces>$(InterceptorsNamespaces);AspectGenerator</InterceptorsNamespaces>
     </PropertyGroup>
 
     <ItemGroup>
         <ProjectReference Include="..\AspectLibrary\AspectLibrary.csproj" />
 
-        <PackageReference Include="AspectGenerator" Version="0.0.8-preview" />
+        <PackageReference Include="AspectGenerator" Version="0.1.0-preview" />
     </ItemGroup>
 </Project>
 ```
