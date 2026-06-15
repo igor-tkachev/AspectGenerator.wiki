@@ -9,7 +9,7 @@ AspectGenerator diagnostics are intended to report user mistakes before generate
 - `AG0003`: invocation cannot be intercepted by the compiler.
 - `AG0004`: generated interceptor namespace is not listed in `InterceptorsNamespaces`.
 
-## Planned Hook Contract Diagnostics
+## Hook Contract Diagnostics
 
 - `AG0101`: hook method not found.
 - `AG0102`: hook method must be static.
@@ -18,9 +18,8 @@ AspectGenerator diagnostics are intended to report user mistakes before generate
 - `AG0105`: `OnCall` signature mismatch.
 - `AG0106`: `UseInterceptData=true` requires `ref InterceptData<T>`.
 - `AG0107`: async hook requires a supported async target.
-
-## Planned InterceptMethods Diagnostics
-
-- unmatched method display string;
-- ambiguous match;
-- alias-sensitive match requiring a more precise spelling.
+- `AG0201`: invalid aspect filter regex.
+- `AG0202`: invalid target filter rule.
+- `AG0204`: unknown target filter condition key.
+- `AG0205`: invalid target filter parameter pattern.
+- `AG0206`: invalid target filter dotted pattern.

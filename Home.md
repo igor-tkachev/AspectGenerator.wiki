@@ -10,9 +10,10 @@ AspectGenerator is a source generator for compile-time call-site rewriting with 
 - [Configuration](Configuration)
 - [Aspect library mode](Aspect-library-mode)
 - [Hook lifecycle](Hook-lifecycle)
-- [InterceptMethods](InterceptMethods)
+- [Target filters](Target-filters)
 - [Diagnostics](Diagnostics)
 - [Limitations](Limitations)
+- [Roadmap](Roadmap)
 
 ## Minimum Setup
 
