@@ -24,6 +24,8 @@ AspectGenerator diagnostics are intended to report user mistakes before generate
 - `AG0205`: invalid target filter parameter pattern.
 - `AG0206`: invalid target filter dotted pattern.
 - `AG0208`: `TargetFilter` is used on a method-level aspect attribute.
+- `AG0209`: invalid `AspectGeneratorAspectDiagnosticSeverity` or `AspectGeneratorOptions.AspectDiagnosticSeverity` value.
+- `AG0300`: marks a call where AspectGenerator applies aspects. Controlled by `AspectGeneratorAspectDiagnosticSeverity`; default severity is `Info`.
 
 ## Build Report
 
@@ -36,3 +38,21 @@ obj/GeneratedFiles/AspectGenerator/AspectGeneratorBuildReport.md
 ```
 
 The report is not printed to the console. Users who need it can inspect the report file directly. Design-time builds do not write the report.
+
+## Intercepted Call Markers
+
+AspectGenerator can mark calls where aspects are applied by reporting optional `AG0300` diagnostics. The default severity is `Info`:
+
+```xml
+<PropertyGroup>
+  <AspectGeneratorAspectDiagnosticSeverity>Info</AspectGeneratorAspectDiagnosticSeverity>
+</PropertyGroup>
+```
+
+Supported values are `Off`, `Hidden`, `Info`, `Warning`, and `Error`. Set `Off` to disable optional markers. Use `Warning` for audit-style builds, or `Error` when intercepted calls must be explicitly inspected before a commit.
+
+`AG0300` shows where AspectGenerator applies aspects. Each marked call receives one diagnostic listing the applied aspect attributes.
+
+The diagnostic is informational by default and does not indicate a problem. The package adds `AG0300` to `WarningsNotAsErrors`, so projects using `TreatWarningsAsErrors` do not fail when the marker severity is configured as `Warning`.
+
+Use the build report for complete and baseline-friendly information. Use `AG0300` marker mode only as a temporary IDE/source-code inspection aid.
